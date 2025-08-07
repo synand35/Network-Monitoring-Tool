@@ -1,11 +1,9 @@
 import sqlite3
 import psutil
 import datetime
-import os
 
 DB_PATH = 'bande_passante.db'
 
-# Crée la table si elle n'existe pas
 conn = sqlite3.connect(DB_PATH)
 c = conn.cursor()
 c.execute('''CREATE TABLE IF NOT EXISTS historique (
@@ -16,29 +14,42 @@ c.execute('''CREATE TABLE IF NOT EXISTS historique (
 )''')
 conn.commit()
 
-# Récupère la date du jour
+# Date du jour
 aujourdhui = datetime.date.today().isoformat()
 
-# Récupère les compteurs réseau
+# Récupération des données réseau actuelles
 net = psutil.net_io_counters()
-
 envoyes = net.bytes_sent
 recus = net.bytes_recv
 
-# Cherche la dernière entrée
-c.execute('SELECT envoyes, recus FROM historique ORDER BY jour DESC LIMIT 1')
+# Récupération de la dernière entrée dans la base de données (toutes dates confondues)
+c.execute('SELECT jour, envoyes, recus, conso_jour FROM historique ORDER BY jour DESC LIMIT 1')
 der = c.fetchone()
-if der:
-    conso_jour = (envoyes - der[0]) + (recus - der[1])
-    if conso_jour < 0:
-        conso_jour = 0  # Protection overflow/reset
-else:
-    conso_jour = 0
 
-# Insère la nouvelle entrée
-c.execute('INSERT OR REPLACE INTO historique (jour, envoyes, recus, conso_jour) VALUES (?, ?, ?, ?)',
-          (aujourdhui, envoyes, recus, conso_jour))
+# Calcul de la consommation du jour depuis la dernière exécution
+if der:
+    dernier_jour, der_envoyes, der_recus, ancienne_conso = der
+    increment = (envoyes - der_envoyes) + (recus - der_recus)
+    if increment < 0:
+        increment = 0
+else:
+    increment = 0
+
+# Vérifier si une entrée existe déjà pour aujourd'hui
+c.execute('SELECT envoyes, recus, conso_jour FROM historique WHERE jour = ?', (aujourdhui,))
+existant = c.fetchone()
+
+if existant:
+    # Mise à jour cumulative
+    nouveau_conso = existant[2] + increment
+    c.execute('''UPDATE historique 
+                 SET envoyes = ?, recus = ?, conso_jour = ? 
+                 WHERE jour = ?''',
+              (envoyes, recus, nouveau_conso, aujourdhui))
+else:
+    # Insertion première fois du jour
+    c.execute('INSERT INTO historique (jour, envoyes, recus, conso_jour) VALUES (?, ?, ?, ?)',
+              (aujourdhui, envoyes, recus, increment))
+
 conn.commit()
 conn.close()
-
-print(f"Bande passante du {aujourdhui} enregistrée : envoyés={envoyes}, reçus={recus}, consommation du jour={conso_jour} octets") 

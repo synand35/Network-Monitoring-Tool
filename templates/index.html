@@ -448,12 +448,29 @@
         fetch("/conso_jour")
           .then((r) => r.json())
           .then((data) => {
-            document.getElementById("realtime-conso").textContent =
-              formatOctets(data.conso_jour);
+            // document.getElementById("realtime-conso").textContent =
+            //   formatOctets(data.conso_jour);
+             const mo = (data.conso_jour / (1024*1024)).toFixed(2);
+                document.getElementById("realtime-conso").textContent = mo + " Mo";
           });
       }
       setInterval(updateRealtimeConso, 2000);
       updateRealtimeConso();
     </script>
+    <script>
+    function updateBandwidth() {
+        fetch('/CollectDaily')
+            .then(res => res.json())
+            .then(data => {
+                console.log("Bande passante collectée:", data.increment, "octets ajoutés");
+            });
+    }
+
+    // Collecter toutes les 60 secondes
+    setInterval(updateBandwidth, 5000);
+    window.onload = updateBandwidth;
+</script>
+
+
   </body>
 </html>

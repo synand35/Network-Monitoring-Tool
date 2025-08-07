@@ -2,13 +2,14 @@ from flask import Flask, render_template, request, send_file, redirect, url_for,
 import sqlite3
 import csv
 from io import StringIO
-from datetime import datetime
+import datetime 
 from functools import wraps
 import psutil
 import time
 
 app = Flask(__name__)
 app.secret_key = 'votre_cle_secrete_a_modifier'
+DB_PATH = 'bande_passante.db'
 
 # Authentification simple
 USERNAME = 'admin'
@@ -185,6 +186,60 @@ def conso_jour():
     recus_now = net.bytes_recv
     conso = max(0, (envoyes_now - envoyes_minuit) + (recus_now - recus_minuit))
     return {'conso_jour': conso}
+
+
+def collect_daily_bandwidth():
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''CREATE TABLE IF NOT EXISTS historique (
+        jour TEXT PRIMARY KEY,
+        envoyes INTEGER,
+        recus INTEGER,
+        conso_jour INTEGER
+    )''')
+    conn.commit()
+
+    # Date du jour
+    aujourdhui = datetime.date.today().isoformat()
+
+    # Récupération des données réseau actuelles
+    net = psutil.net_io_counters()
+    envoyes = net.bytes_sent
+    recus = net.bytes_recv
+
+    # Récupération de la dernière entrée dans la base
+    c.execute('SELECT jour, envoyes, recus, conso_jour FROM historique ORDER BY jour DESC LIMIT 1')
+    der = c.fetchone()
+
+    if der:
+        _, der_envoyes, der_recus, _ = der
+        increment = (envoyes - der_envoyes) + (recus - der_recus)
+        if increment < 0:
+            increment = 0
+    else:
+        increment = 0
+
+    # Vérifier si une entrée existe déjà pour aujourd'hui
+    c.execute('SELECT envoyes, recus, conso_jour FROM historique WHERE jour = ?', (aujourdhui,))
+    existant = c.fetchone()
+
+    if existant:
+        nouveau_conso = existant[2] + increment
+        c.execute('''UPDATE historique 
+                     SET envoyes = ?, recus = ?, conso_jour = ? 
+                     WHERE jour = ?''',
+                  (envoyes, recus, nouveau_conso, aujourdhui))
+    else:
+        c.execute('INSERT INTO historique (jour, envoyes, recus, conso_jour) VALUES (?, ?, ?, ?)',
+                  (aujourdhui, envoyes, recus, increment))
+
+    conn.commit()
+    conn.close()
+    return increment
+@app.route('/CollectDaily')
+def collect_daily():
+    increment = collect_daily_bandwidth()
+    return jsonify({"status": "ok", "increment": increment})
 
 if __name__ == '__main__':
     app.run(debug=True)
