@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Connexion</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap"
+    />
+    <style>
+      body {
+        font-family: "Roboto", Arial, sans-serif;
+        background: linear-gradient(135deg, #1976d2 0%, #43a047 100%);
+        min-height: 100vh;
+        margin: 0;
+      }
+      .login-container {
+        max-width: 370px;
+        margin: 90px auto;
+        background: #fff;
+        padding: 35px 30px 30px 30px;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(25, 118, 210, 0.15), 0 1.5px 6px #43a04722;
+        position: relative;
+      }
+      .login-icon {
+        width: 60px;
+        height: 60px;
+        background: #1976d2;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2em;
+        margin: -60px auto 18px auto;
+        box-shadow: 0 2px 8px #1976d255;
+      }
+      h2 {
+        text-align: center;
+        color: #1976d2;
+        margin-bottom: 18px;
+      }
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0 18px 0;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1em;
+        background: #f5f7fa;
+        transition: border 0.2s;
+      }
+      input[type="text"]:focus,
+      input[type="password"]:focus {
+        border: 1.5px solid #1976d2;
+        outline: none;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(90deg, #1976d2 60%, #43a047 100%);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1em;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 2px 8px #1976d255;
+        transition: background 0.2s, box-shadow 0.2s;
+      }
+      button:hover {
+        background: linear-gradient(90deg, #43a047 0%, #1976d2 100%);
+        box-shadow: 0 4px 16px #43a04733;
+      }
+      .error {
+        color: #c00;
+        text-align: center;
+        margin-bottom: 10px;
+      }
+      @media (max-width: 500px) {
+        .login-container {
+          margin: 30px 8px;
+          padding: 20px 10px;
+        }
+        .login-icon {
+          width: 48px;
+          height: 48px;
+          font-size: 1.5em;
+          margin-top: -48px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <div class="login-icon">
+        <svg width="32" height="32" fill="none" viewBox="0 0 24 24">
+          <path
+            fill="#fff"
+            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4Zm0 2c-2.67 0-8 1.34-8 4v2c0 .55.45 1 1 1h14c.55 0 1-.45 1-1v-2c0-2.66-5.33-4-8-4Z"
+          />
+        </svg>
+      </div>
+      <h2>Connexion</h2>
+      <div
+        id="bande-passante"
+        style="
+          text-align: center;
+          margin-bottom: 15px;
+          color: #1976d2;
+          font-weight: bold;
+        "
+      >
+        Bande passante : <span id="download">--</span> kbps (download) /
+        <span id="upload">--</span> kbps (upload)
+      </div>
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+      <form method="post">
+        <label for="username">Nom d'utilisateur :</label>
+        <input type="text" id="username" name="username" required />
+        <label for="password">Mot de passe :</label>
+        <input type="password" id="password" name="password" required />
+        <button type="submit">Se connecter</button>
+      </form>
+    </div>
+    <script>
+      function updateBandePassante() {
+        fetch("/bande_passante")
+          .then((response) => response.json())
+          .then((data) => {
+            document.getElementById("download").textContent =
+              data.download_kbps;
+            document.getElementById("upload").textContent = data.upload_kbps;
+          })
+          .catch(() => {
+            document.getElementById("download").textContent = "--";
+            document.getElementById("upload").textContent = "--";
+          });
+      }
+      setInterval(updateBandePassante, 1000);
+      updateBandePassante();
+    </script>
+  </body>
+</html>
