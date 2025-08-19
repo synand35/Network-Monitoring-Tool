@@ -1,11 +1,16 @@
 from flask import Flask, render_template, request, send_file, redirect, url_for, Response, session, jsonify
 import sqlite3
 import csv
-from io import StringIO
+from io import StringIO, BytesIO
 import datetime 
 from functools import wraps
 import psutil
 import time
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet
 
 app = Flask(__name__)
 app.secret_key = 'votre_cle_secrete_a_modifier'
@@ -19,6 +24,13 @@ PASSWORD = 'motdepasse'
 last_bytes_sent = psutil.net_io_counters().bytes_sent
 last_bytes_recv = psutil.net_io_counters().bytes_recv
 last_time = time.time()
+
+
+
+# [Le reste de votre code Flask existant...]
+
+
+
 
 def login_required(f):
     @wraps(f)
@@ -175,18 +187,29 @@ def conso_jour():
     # Connexion à la base
     conn = sqlite3.connect('bande_passante.db')
     c = conn.cursor()
-    c.execute('SELECT envoyes, recus FROM historique WHERE jour = ?', (aujourdhui,))
+    c.execute('SELECT envoyes, recus, conso_jour FROM historique WHERE jour = ?', (aujourdhui,))
     row = c.fetchone()
     conn.close()
-    if not row:
-        return {'conso_jour': 0}
-    envoyes_minuit, recus_minuit = row
+    
     net = psutil.net_io_counters()
     envoyes_now = net.bytes_sent
     recus_now = net.bytes_recv
-    conso = max(0, (envoyes_now - envoyes_minuit) + (recus_now - recus_minuit))
-    return {'conso_jour': conso}
-
+    
+    if not row:
+        # Si pas d'entrée pour aujourd'hui, on considère que la consommation totale est l'incrément actuel
+        conso_totale = (envoyes_now + recus_now)
+        conso_increment = 0
+    else:
+        envoyes_minuit, recus_minuit, conso_jour_db = row
+        conso_increment = max(0, (envoyes_now - envoyes_minuit) + (recus_now - recus_minuit))
+        conso_totale = conso_jour_db + conso_increment
+    
+    return {
+        'conso_increment': conso_increment,  # Consommation depuis minuit
+        'conso_increment_mo': round(conso_increment / (1024 * 1024), 2),
+        'conso_totale': conso_totale,       # Consommation totale du jour
+        'conso_totale_mo': round(conso_totale / (1024 * 1024), 2)
+    }
 
 def collect_daily_bandwidth():
     conn = sqlite3.connect(DB_PATH)
@@ -241,5 +264,67 @@ def collect_daily():
     increment = collect_daily_bandwidth()
     return jsonify({"status": "ok", "increment": increment})
 
+
+@app.route('/export_pdf')
+@login_required
+def export_pdf():
+    date_debut = request.args.get('date_debut')
+    date_fin = request.args.get('date_fin')
+    results = get_historique(date_debut, date_fin)
+    
+    # Création du buffer PDF
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter)
+    
+    # Contenu du PDF
+    elements = []
+    styles = getSampleStyleSheet()
+    
+    # Titre avec dates
+    title_text = f"Historique de la bande passante"
+    if date_debut and date_fin:
+        title_text += f" du {date_debut} au {date_fin}"
+    elements.append(Paragraph(title_text, styles['Title']))
+    elements.append(Paragraph("<br/><br/>", styles['Normal']))
+    
+    # Préparation des données du tableau
+    data = [['Date', 'Octets envoyés', 'Octets reçus', 'Consommation du jour']]
+    for row in results:
+        conso_jour = row[3] if len(row) > 3 else 0
+        data.append([
+            row[0],
+            convert_octets(row[1]),
+            convert_octets(row[2]),
+            convert_octets(conso_jour)
+        ])
+    
+    # Création du tableau
+    table = Table(data)
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4361ee')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#eef2ff')),
+        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#c7d2fe')),
+        ('FONTSIZE', (0, 1), (-1, -1), 9),
+    ]))
+    
+    elements.append(table)
+    
+    # Génération du PDF
+    doc.build(elements)
+    
+    buffer.seek(0)
+    return Response(
+        buffer,
+        mimetype='application/pdf',
+        headers={'Content-Disposition': 'attachment;filename=historique_bande_passante.pdf'}
+    )
+
+
 if __name__ == '__main__':
     app.run(debug=True)
+

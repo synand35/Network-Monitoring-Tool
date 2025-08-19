@@ -1,476 +1,866 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <title>Historique Bande Passante</title>
+<html lang="fr">
+<head>
+    <title>Network Analytics Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap"
-    />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-gauge@0.3.0/dist/chartjs-gauge.min.js"></script>
     <style>
-      :root {
-        --bleu: #1976d2;
-        --vert: #43a047;
-        --gris-clair: #f5f7fa;
-        --blanc: #ffffff;
-        --gris-fonce: #263238;
-        --ombre: 0 4px 24px #1976d222;
-      }
-      body {
-        font-family: "Roboto", Arial, sans-serif;
-        margin: 0;
-        background: var(--gris-clair);
-      }
-      header {
-        background: linear-gradient(90deg, var(--bleu) 60%, var(--vert) 100%);
-        color: var(--blanc);
-        padding: 32px 0 18px 0;
-        text-align: center;
-        box-shadow: var(--ombre);
-        margin-bottom: 18px;
-      }
-      header h1 {
-        margin: 0;
-        font-size: 2.2em;
-        font-weight: 700;
-        letter-spacing: 1px;
-      }
-      .logout-link {
-        position: absolute;
-        top: 30px;
-        right: 40px;
-        color: var(--blanc);
-        text-decoration: none;
-        font-weight: bold;
-        background: rgba(25, 118, 210, 0.12);
-        padding: 7px 18px;
-        border-radius: 20px;
-        transition: background 0.2s;
-      }
-      .logout-link:hover {
-        background: rgba(67, 160, 71, 0.18);
-      }
-      .main-content {
-        max-width: 1100px;
-        margin: auto;
-        padding: 0 10px;
-      }
-      form {
-        margin-bottom: 20px;
-        text-align: center;
-      }
-      .period-btns {
-        text-align: center;
-        margin-bottom: 15px;
-      }
-      .period-btns button {
-        margin: 0 5px;
-        padding: 8px 18px;
-        border: none;
-        background: var(--bleu);
-        color: var(--blanc);
-        border-radius: 6px;
-        font-size: 1em;
-        font-weight: 500;
-        cursor: pointer;
-        box-shadow: 0 2px 8px #1976d233;
-        transition: background 0.2s, box-shadow 0.2s;
-      }
-      .period-btns button:hover {
-        background: var(--vert);
-        box-shadow: 0 4px 16px #43a04733;
-      }
-      .export-btn,
-      .pdf-btn {
-        margin-bottom: 20px;
-        margin-right: 10px;
-        padding: 8px 18px;
-        border: none;
-        background: var(--vert);
-        color: var(--blanc);
-        border-radius: 6px;
-        font-size: 1em;
-        font-weight: 500;
-        cursor: pointer;
-        box-shadow: 0 2px 8px #43a04733;
-        transition: background 0.2s, box-shadow 0.2s;
-      }
-      .export-btn:hover,
-      .pdf-btn:hover {
-        background: var(--bleu);
-        box-shadow: 0 4px 16px #1976d233;
-      }
-      .stats {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-around;
-        margin: 20px auto 18px auto;
-        gap: 18px;
-        max-width: 900px;
-      }
-      .stat-item {
-        background: var(--blanc);
-        border-radius: 12px;
-        box-shadow: var(--ombre);
-        padding: 18px 28px;
-        min-width: 160px;
-        text-align: center;
-        font-size: 1.1em;
-        font-weight: 500;
-        color: var(--gris-fonce);
-        letter-spacing: 0.5px;
-      }
-      #chart-container {
-        width: 100%;
-        max-width: 900px;
-        margin: 30px auto;
-        background: var(--blanc);
-        padding: 20px;
-        border-radius: 16px;
-        box-shadow: var(--ombre);
-      }
-      table {
-        border-collapse: collapse;
-        width: 100%;
-        max-width: 900px;
-        margin: 18px auto 0 auto;
-        background: var(--blanc);
-        box-shadow: var(--ombre);
-        border-radius: 12px;
-        overflow: hidden;
-      }
-      th,
-      td {
-        border: none;
-        padding: 12px 8px;
-        text-align: center;
-      }
-      th {
-        background: #e3f2fd;
-        color: var(--bleu);
-        font-weight: 700;
-        font-size: 1.05em;
-      }
-      tr:nth-child(even) {
-        background: #f5f7fa;
-      }
-      tr:hover {
-        background: #e3f2fd55;
-        transition: background 0.2s;
-      }
-      h2 {
-        text-align: center;
-        color: var(--bleu);
-        margin-top: 30px;
-      }
-      @media (max-width: 700px) {
-        .main-content,
-        #chart-container,
-        .stats,
-        table {
-          max-width: 100%;
+        :root {
+            --primary: #4361ee;
+            --primary-light: #eef2ff;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --success: #4ade80;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --gray-light: #e2e8f0;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        th,
-        td {
-          font-size: 0.95em;
-          padding: 7px;
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            background-color: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.5;
         }
-        .stat-item {
-          min-width: 100px;
-          padding: 10px 8px;
-        }
+
         header {
-          padding: 18px 0 10px 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            z-index: 10;
         }
-        .logout-link {
-          top: 18px;
-          right: 10px;
-          padding: 5px 10px;
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
-      }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            font-size: 1.75rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: var(--card-shadow);
+            padding: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin: 0;
+        }
+
+        .card-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .progress-container {
+            margin-top: 1rem;
+        }
+
+        .progress-bar {
+            height: 0.5rem;
+            background-color: var(--gray-light);
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 0.25rem;
+            transition: width 0.5s ease;
+        }
+
+        .alert-banner {
+            background-color: #fff4f4;
+            border-left: 4px solid var(--danger);
+            padding: 1rem;
+            border-radius: 0 0.375rem 0.375rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-icon {
+            color: var(--danger);
+            font-size: 1.25rem;
+        }
+
+        .alert-text {
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-container {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: var(--card-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 1.25rem;
+            color: var(--dark);
+        }
+
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .form-control {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input[type="date"] {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--gray-light);
+            border-radius: 0.375rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-light);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #22c55e;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .chart-container {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: var(--card-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        th {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        tr:hover {
+            background-color: var(--primary-light);
+        }
+
+        .speed-test-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .speed-test-results {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .speed-test-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .speed-test-label {
+            font-size: 0.875rem;
+            color: var(--gray);
+        }
+
+        .download-speed {
+            color: var(--primary);
+        }
+
+        .upload-speed {
+            color: var(--success);
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(1, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .form-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn-group {
+                justify-content: center;
+            }
+
+            th, td {
+                padding: 0.75rem;
+            }
+        }
+
+        /* Animation for real-time updates */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .updating {
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Trend indicators */
+        .trend-up {
+            color: var(--danger);
+        }
+
+        .trend-down {
+            color: var(--success);
+        }
+
+        .trend-neutral {
+            color: var(--warning);
+        }
     </style>
-    <script>
-      function setPeriod(days) {
-        var today = new Date();
-        var end = today.toISOString().slice(0, 10);
-        var startDate = new Date(today.getTime() - days * 24 * 60 * 60 * 1000);
-        var start = startDate.toISOString().slice(0, 10);
-        document.getElementById("date_debut").value = start;
-        document.getElementById("date_fin").value = end;
-        document.getElementById("periodForm").submit();
-      }
-      function exportPDF() {
-        window.jsPDF = window.jspdf.jsPDF;
-        var doc = new jsPDF();
-        doc.text("Historique de la bande passante", 10, 10);
-        doc.autoTable({ html: "#data-table", startY: 20 });
-        doc.save("historique_bande_passante.pdf");
-      }
-    </script>
-  </head>
-  <body>
+</head>
+<body>
     <header>
-      <a href="/logout" class="logout-link">Déconnexion</a>
-      <h1>Historique de la bande passante quotidienne</h1>
-    </header>
-    <div class="main-content">
-      <div
-        id="conso-jour-realtime"
-        style="
-          background: #e3f2fd;
-          color: #1976d2;
-          border: 1px solid #1976d2;
-          padding: 10px 18px;
-          margin: 10px auto 18px auto;
-          max-width: 400px;
-          border-radius: 10px;
-          text-align: center;
-          font-weight: bold;
-          font-size: 1.1em;
-          box-shadow: 0 2px 8px #1976d222;
-        "
-      >
-        Consommation du jour en temps réel : <span id="realtime-conso">--</span>
-      </div>
-      {% if alerte_pic %}
-      <div
-        style="
-          background: #ffebee;
-          color: #c62828;
-          border: 1px solid #c62828;
-          padding: 14px 20px;
-          margin: 20px auto 18px auto;
-          max-width: 500px;
-          border-radius: 10px;
-          text-align: center;
-          font-weight: bold;
-          font-size: 1.1em;
-          box-shadow: 0 2px 8px #c6282822;
-        "
-      >
-        ⚠️ Pic de consommation détecté&nbsp;: la consommation du jour dépasse 2×
-        la moyenne des 7 derniers jours !
-      </div>
-      {% endif %}
-      <div
-        style="
-          max-width: 400px;
-          margin: 30px auto 30px auto;
-          background: #f5f7fa;
-          padding: 20px 10px 10px 10px;
-          border-radius: 16px;
-          box-shadow: 0 4px 24px #1976d222;
-        "
-      >
-        <h3 style="margin-bottom: 10px; color: #1976d2; font-weight: 700">
-          Test de vitesse Internet
-        </h3>
-        <canvas id="downloadDoughnut" width="300" height="300"></canvas>
-        <div
-          style="display: flex; justify-content: space-around; margin-top: 20px"
-        >
-          <div>
-            <div style="color: #1976d2">Télécharger</div>
-            <div id="downloadValue" style="font-weight: bold; font-size: 1.2em">
-              -- Mbit/s
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-network-wired"></i>
+                </div>
+                <div class="logo-text">Network Analytics</div>
             </div>
-          </div>
-          <div>
-            <div style="color: #43a047">Téléverser</div>
-            <div id="uploadValue" style="font-weight: bold; font-size: 1.2em">
-              -- Mbit/s
-            </div>
-          </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Déconnexion</span>
+            </a>
         </div>
-      </div>
-      <form id="periodForm" method="post">
-        <label for="date_debut">Du :</label>
-        <input
-          type="date"
-          id="date_debut"
-          name="date_debut"
-          value="{{ date_debut or '' }}"
-          required
-        />
-        <label for="date_fin">Au :</label>
-        <input
-          type="date"
-          id="date_fin"
-          name="date_fin"
-          value="{{ date_fin or '' }}"
-          required
-        />
-        <button
-          type="submit"
-          class="export-btn"
-          style="background: var(--bleu); margin-left: 10px"
-        >
-          Rechercher
-        </button>
-      </form>
-      <div class="period-btns">
-        <button type="button" onclick="setPeriod(6)">7 derniers jours</button>
-        <button type="button" onclick="setPeriod(29)">30 derniers jours</button>
-        <button type="button" onclick="setPeriod(364)">12 derniers mois</button>
-      </div>
-      <form method="get" action="/export_csv" style="text-align: center">
-        <input type="hidden" name="date_debut" value="{{ date_debut or '' }}" />
-        <input type="hidden" name="date_fin" value="{{ date_fin or '' }}" />
-        <button type="submit" class="export-btn">Exporter en CSV</button>
-        <button type="button" class="pdf-btn" onclick="exportPDF()">
-          Exporter en PDF
-        </button>
-      </form>
-      <div class="stats">
-        <div class="stat-item"><b>Total :</b> {{ stats['total'] }}</div>
-        <div class="stat-item"><b>Moyenne :</b> {{ stats['moyenne'] }}</div>
-        <div class="stat-item"><b>Min :</b> {{ stats['min'] }}</div>
-        <div class="stat-item"><b>Max :</b> {{ stats['max'] }}</div>
-      </div>
-      <h2>Résultats</h2>
-      <table id="data-table">
-        <tr>
-          <th>Date</th>
-          <th>Octets envoyés</th>
-          <th>Octets reçus</th>
-          <th>Consommation du jour</th>
-        </tr>
-        {% for row in results %}
-        <tr>
-          <td>{{ row[0] }}</td>
-          <td>{{ row[1] }}</td>
-          <td>{{ row[2] }}</td>
-          <td>{{ row[3] }}</td>
-        </tr>
-        {% endfor %}
-      </table>
-      <div id="chart-container">
-        <canvas id="bandePassanteChart"></canvas>
-      </div>
+    </header>
+
+    <div class="main-container">
+        {% if alerte_pic %}
+        <div class="alert-banner">
+            <div class="alert-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="alert-text">
+                Pic de consommation détecté : la consommation du jour dépasse 2× la moyenne des 7 derniers jours !
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="dashboard-grid">
+            <!-- Real-time Consumption Card -->
+            <div class="card" style="grid-column: span 4;">
+                <div class="card-header">
+                    <h3 class="card-title">Consommation actuelle</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="realtime-conso">--</div>
+                <div class="stat-label">Mégaoctets (Mo)</div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="realtime-progress-bar"></div>
+                    </div>
+                </div>
+                <div class="stat-label" style="margin-top: 0.5rem;">
+                    <span id="last-update-time">--:--:--</span>
+                    <span id="conso-trend" style="margin-left: 0.5rem;"></span>
+                </div>
+            </div>
+
+            <!-- Daily Total Card -->
+            <div class="card" style="grid-column: span 4;">
+                <div class="card-header">
+                    <h3 class="card-title">Total aujourd'hui</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="realtime-total">--</div>
+                <div class="stat-label">Mégaoctets (Mo)</div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="stat-label" style="margin-top: 0.5rem;">
+                    <i class="fas fa-sync-alt"></i> Mise à jour en temps réel
+                </div>
+            </div>
+
+            <!-- Speed Test Card -->
+            <div class="card" style="grid-column: span 4;">
+                <div class="card-header">
+                    <h3 class="card-title">Test de vitesse</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                </div>
+                <div style="width: 100%; height: 150px; position: relative;">
+                    <canvas id="downloadDoughnut"></canvas>
+                </div>
+                <div class="speed-test-results">
+                    <div class="speed-test-value download-speed" id="downloadValue">-- Mbit/s</div>
+                    <div class="speed-test-value upload-speed" id="uploadValue">-- Mbit/s</div>
+                </div>
+                <div class="speed-test-results">
+                    <div class="speed-test-label">Téléchargement</div>
+                    <div class="speed-test-label">Téléversement</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Date Range Selector -->
+        <div class="form-container">
+            <h3 class="form-title">Sélection de période</h3>
+            <form id="periodForm" method="post">
+                <div class="form-group">
+                    <div class="form-control">
+                        <label for="date_debut">Date de début</label>
+                        <input type="date" id="date_debut" name="date_debut" value="{{ date_debut or '' }}" required />
+                    </div>
+                    <div class="form-control">
+                        <label for="date_fin">Date de fin</label>
+                        <input type="date" id="date_fin" name="date_fin" value="{{ date_fin or '' }}" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+            <div class="btn-group" style="margin-top: 1rem;">
+                <button type="button" class="btn btn-secondary" onclick="setPeriod(6)">
+                    <i class="fas fa-calendar-week"></i> 7 derniers jours
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="setPeriod(29)">
+                    <i class="fas fa-calendar-alt"></i> 30 derniers jours
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="setPeriod(364)">
+                    <i class="fas fa-calendar"></i> 12 derniers mois
+                </button>
+            </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="btn-group" style="margin-bottom: 1.5rem;">
+            <form method="get" action="/export_csv">
+                <input type="hidden" name="date_debut" value="{{ date_debut or '' }}" />
+                <input type="hidden" name="date_fin" value="{{ date_fin or '' }}" />
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-file-csv"></i> Exporter en CSV
+                </button>
+            </form>
+            <form method="get" action="/export_pdf" id="pdfForm">
+                <input type="hidden" name="date_debut" value="{{ date_debut or '' }}" />
+                <input type="hidden" name="date_fin" value="{{ date_fin or '' }}" />
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-file-pdf"></i> Exporter en PDF
+                </button>
+            </form>
+            <script>
+        function setPeriod(days) {
+            var today = new Date();
+            var end = today.toISOString().slice(0, 10);
+            var startDate = new Date(today.getTime() - days * 24 * 60 * 60 * 1000);
+            var start = startDate.toISOString().slice(0, 10);
+            document.getElementById("date_debut").value = start;
+            document.getElementById("date_fin").value = end;
+            document.getElementById("periodForm").submit();
+        }
+        
+        // Fonction d'export PDF côté client (alternative si nécessaire)
+        function exportPDF() {
+            // Récupérer les dates actuelles
+            const dateDebut = document.querySelector('input[name="date_debut"]').value;
+            const dateFin = document.querySelector('input[name="date_fin"]').value;
+            
+            // Rediriger vers l'export PDF côté serveur avec les mêmes paramètres
+            window.location.href = `/export_pdf?date_debut=${dateDebut}&date_fin=${dateFin}`;
+        }
+
+        // [Le reste du JavaScript reste identique...]
+    </script>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="dashboard-grid" style="margin-bottom: 1.5rem;">
+            <div class="card" style="grid-column: span 3;">
+                <div class="card-header">
+                    <h3 class="card-title">Total</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                </div>
+                <div class="stat-value">{{ stats['total'] }}</div>
+                <div class="stat-label">Consommation totale</div>
+            </div>
+            <div class="card" style="grid-column: span 3;">
+                <div class="card-header">
+                    <h3 class="card-title">Moyenne</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                </div>
+                <div class="stat-value">{{ stats['moyenne'] }}</div>
+                <div class="stat-label">Consommation moyenne</div>
+            </div>
+            <div class="card" style="grid-column: span 3;">
+                <div class="card-header">
+                    <h3 class="card-title">Minimum</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                </div>
+                <div class="stat-value">{{ stats['min'] }}</div>
+                <div class="stat-label">Consommation minimale</div>
+            </div>
+            <div class="card" style="grid-column: span 3;">
+                <div class="card-header">
+                    <h3 class="card-title">Maximum</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                </div>
+                <div class="stat-value">{{ stats['max'] }}</div>
+                <div class="stat-label">Consommation maximale</div>
+            </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-container">
+            <h3 class="card-title" style="margin-top: 0;">Historique de consommation</h3>
+            <canvas id="bandePassanteChart"></canvas>
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-container">
+            <h3 class="card-title" style="padding: 1.5rem 1.5rem 0 1.5rem;">Données détaillées</h3>
+            <table id="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Octets envoyés</th>
+                        <th>Octets reçus</th>
+                        <th>Consommation du jour</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td>{{ row[0] }}</td>
+                        <td>{{ row[1] }}</td>
+                        <td>{{ row[2] }}</td>
+                        <td>{{ row[3] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
+
     <script>
+        function setPeriod(days) {
+            var today = new Date();
+            var end = today.toISOString().slice(0, 10);
+            var startDate = new Date(today.getTime() - days * 24 * 60 * 60 * 1000);
+            var start = startDate.toISOString().slice(0, 10);
+            document.getElementById("date_debut").value = start;
+            document.getElementById("date_fin").value = end;
+            document.getElementById("periodForm").submit();
+        }
+        
+        function exportPDF() {
+            window.jsPDF = window.jspdf.jsPDF;
+            var doc = new jsPDF();
+            doc.text("Historique de la bande passante", 10, 10);
+            doc.autoTable({
+                html: "#data-table",
+                startY: 20
+            });
+            doc.save("historique_bande_passante.pdf");
+        }
+
+        // Variables pour suivre l'évolution de la consommation
+        let previousConso = 0;
+        let maxConsoToday = 0;
+        let trendUpdateCount = 0;
+
+        function updateRealtimeConso() {
+            fetch("/conso_jour")
+                .then((r) => r.json())
+                .then((data) => {
+                    const incrementMo = data.conso_increment_mo.toFixed(2);
+                    const totalMo = data.conso_totale_mo.toFixed(2);
+                    
+                    // Mettre à jour les valeurs affichées
+                    document.getElementById("realtime-conso").textContent = incrementMo;
+                    document.getElementById("realtime-total").textContent = totalMo;
+                    
+                    // Mettre à jour l'heure de la dernière actualisation
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString();
+                    document.getElementById("last-update-time").textContent = timeString;
+                    
+                    // Calculer la tendance
+                    if (previousConso > 0) {
+                        const diff = data.conso_increment_mo - previousConso;
+                        const trendElement = document.getElementById("conso-trend");
+                        
+                        if (diff > 0.1) {
+                            trendElement.innerHTML = `<i class="fas fa-arrow-up trend-up"></i> ${diff.toFixed(2)} Mo`;
+                        } else if (diff < -0.1) {
+                            trendElement.innerHTML = `<i class="fas fa-arrow-down trend-down"></i> ${Math.abs(diff).toFixed(2)} Mo`;
+                        } else {
+                            trendElement.innerHTML = `<i class="fas fa-equals trend-neutral"></i> stable`;
+                        }
+                        
+                        trendUpdateCount++;
+                    }
+                    
+                    previousConso = data.conso_increment_mo;
+                    
+                    // Mettre à jour le maximum observé aujourd'hui
+                    if (data.conso_totale_mo > maxConsoToday) {
+                        maxConsoToday = data.conso_totale_mo;
+                    }
+                    
+                    // Calculer le pourcentage pour la barre de progression
+                    const reference = maxConsoToday > 0 ? maxConsoToday : 100; // 100 Mo par défaut
+                    const percentage = Math.min((data.conso_totale_mo / reference) * 100, 100);
+                    document.getElementById("realtime-progress-bar").style.width = percentage + "%";
+                    
+                    // Changer la couleur si on dépasse 80% de la référence
+                    if (percentage > 80) {
+                        document.getElementById("realtime-progress-bar").style.background = "linear-gradient(90deg, #ef4444, #f59e0b)";
+                    } else {
+                        document.getElementById("realtime-progress-bar").style.background = "linear-gradient(90deg, var(--primary), var(--accent))";
+                    }
+                })
+                .catch(error => {
+                    console.error("Erreur de mise à jour:", error);
+                });
+        }
+
+        // Mettre à jour toutes les 2 secondes
+        setInterval(updateRealtimeConso, 2000);
+        // Premier appel immédiat
+        updateRealtimeConso();
+
+        // Initialisation des graphiques
         const labels = {{ chart_labels|tojson }};
         const envoyes = {{ chart_envoyes|tojson }};
         const recus = {{ chart_recus|tojson }};
         const conso = {{ chart_conso|tojson }};
+        
         const ctx = document.getElementById('bandePassanteChart').getContext('2d');
         const chart = new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels: labels,
-            datasets: [
-              {
-                label: 'Envoyés (Mo)',
-                data: envoyes,
-                borderColor: 'rgba(25, 118, 210, 1)',
-                backgroundColor: 'rgba(25, 118, 210, 0.15)',
-                fill: false,
-                tension: 0.1
-              },
-              {
-                label: 'Reçus (Mo)',
-                data: recus,
-                borderColor: 'rgba(67, 160, 71, 1)',
-                backgroundColor: 'rgba(67, 160, 71, 0.15)',
-                fill: false,
-                tension: 0.1
-              },
-              {
-                label: 'Consommation du jour (Mo)',
-                data: conso,
-                borderColor: 'rgba(255, 206, 86, 1)',
-                backgroundColor: 'rgba(255, 206, 86, 0.2)',
-                fill: false,
-                tension: 0.1
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            plugins: {
-              legend: {
-                position: 'top',
-              },
-              title: {
-                display: true,
-                text: 'Consommation de bande passante (Mo)'
-              }
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Envoyés (Mo)',
+                        data: envoyes,
+                        borderColor: 'rgba(67, 97, 238, 1)',
+                        backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    },
+                    {
+                        label: 'Reçus (Mo)',
+                        data: recus,
+                        borderColor: 'rgba(76, 201, 240, 1)',
+                        backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    },
+                    {
+                        label: 'Consommation du jour (Mo)',
+                        data: conso,
+                        borderColor: 'rgba(74, 222, 128, 1)',
+                        backgroundColor: 'rgba(74, 222, 128, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                }
             }
-          }
         });
-      // --- Gauge Chart.js pour la bande passante en temps réel ---
-      const downloadChart = new Chart(document.getElementById('downloadDoughnut').getContext('2d'), {
-        type: 'doughnut',
-        data: {
-          labels: ['Télécharger', 'Reste'],
-          datasets: [{
-            data: [0, 1000],
-            backgroundColor: ['#1976d2', '#e0e0e0'],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          cutout: '80%',
-          plugins: {
-            legend: { display: false },
-            tooltip: { enabled: false }
-          }
+        
+        // Graphique de vitesse
+        const downloadChart = new Chart(document.getElementById('downloadDoughnut').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Télécharger', 'Reste'],
+                datasets: [{
+                    data: [0, 1000],
+                    backgroundColor: ['#4361ee', '#e2e8f0'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: false
+                    }
+                }
+            }
+        });
+        
+        function updateDoughnut() {
+            fetch('/bande_passante')
+                .then(response => response.json())
+                .then(data => {
+                    const download = (data.download_kbps * 8 / 1000).toFixed(2);
+                    const upload = (data.upload_kbps * 8 / 1000).toFixed(2);
+                    let value = Math.min(download, 1000);
+                    downloadChart.data.datasets[0].data = [value, 1000 - value];
+                    downloadChart.update();
+                    document.getElementById('downloadValue').textContent = download + ' Mbit/s';
+                    document.getElementById('uploadValue').textContent = upload + ' Mbit/s';
+                });
         }
-      });
-      function updateDoughnut() {
-        fetch('/bande_passante')
-          .then(response => response.json())
-          .then(data => {
-            const download = (data.download_kbps * 8 / 1000).toFixed(2);
-            const upload = (data.upload_kbps * 8 / 1000).toFixed(2);
-            let value = Math.min(download, 1000);
-            downloadChart.data.datasets[0].data = [value, 1000 - value];
-            downloadChart.update();
-            document.getElementById('downloadValue').textContent = download + ' Mbit/s';
-            document.getElementById('uploadValue').textContent = upload + ' Mbit/s';
-          });
-      }
-      setInterval(updateDoughnut, 1000);
-      updateDoughnut();
-      // --- Fin gauge ---
-    </script>
-    <script>
-      function formatOctets(val) {
-        if (val >= 1073741824) return (val / 1073741824).toFixed(2) + " Go";
-        if (val >= 1048576) return (val / 1048576).toFixed(2) + " Mo";
-        if (val >= 1024) return (val / 1024).toFixed(2) + " Ko";
-        return val + " o";
-      }
-      function updateRealtimeConso() {
-        fetch("/conso_jour")
-          .then((r) => r.json())
-          .then((data) => {
-            // document.getElementById("realtime-conso").textContent =
-            //   formatOctets(data.conso_jour);
-             const mo = (data.conso_jour / (1024*1024)).toFixed(2);
-                document.getElementById("realtime-conso").textContent = mo + " Mo";
-          });
-      }
-      setInterval(updateRealtimeConso, 2000);
-      updateRealtimeConso();
-    </script>
-    <script>
-    function updateBandwidth() {
-        fetch('/CollectDaily')
-            .then(res => res.json())
-            .then(data => {
-                console.log("Bande passante collectée:", data.increment, "octets ajoutés");
+        
+        setInterval(updateDoughnut, 1000);
+        updateDoughnut();
+
+        // Animation de chargement pour les mises à jour
+        function toggleUpdatingClass() {
+            const elements = document.querySelectorAll('.stat-value, .speed-test-value');
+            elements.forEach(el => {
+                el.classList.toggle('updating');
             });
-    }
-
-    // Collecter toutes les 60 secondes
-    setInterval(updateBandwidth, 5000);
-    window.onload = updateBandwidth;
-</script>
-
-
-  </body>
+        }
+        
+        setInterval(toggleUpdatingClass, 1500);
+    </script>
+</body>
 </html>
