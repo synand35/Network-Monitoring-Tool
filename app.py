@@ -30,6 +30,18 @@ last_time = time.time()
 # [Le reste de votre code Flask existant...]
 
 
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''CREATE TABLE IF NOT EXISTS historique (
+        jour TEXT PRIMARY KEY,
+        envoyes INTEGER,
+        recus INTEGER,
+        conso_jour INTEGER
+    )''')
+    conn.commit()
+    conn.close()
+
 
 
 def login_required(f):
@@ -57,7 +69,8 @@ def logout():
     return redirect(url_for('login'))
 
 def get_historique(date_debut=None, date_fin=None):
-    conn = sqlite3.connect('bande_passante.db')
+    init_db()
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     if date_debut and date_fin:
         c.execute('SELECT * FROM historique WHERE jour BETWEEN ? AND ? ORDER BY jour ASC', (date_debut, date_fin))
@@ -185,7 +198,8 @@ def conso_jour():
     # Date du jour
     aujourdhui = datetime.date.today().isoformat()
     # Connexion à la base
-    conn = sqlite3.connect('bande_passante.db')
+    init_db()
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('SELECT envoyes, recus, conso_jour FROM historique WHERE jour = ?', (aujourdhui,))
     row = c.fetchone()
@@ -212,15 +226,9 @@ def conso_jour():
     }
 
 def collect_daily_bandwidth():
+    init_db()
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS historique (
-        jour TEXT PRIMARY KEY,
-        envoyes INTEGER,
-        recus INTEGER,
-        conso_jour INTEGER
-    )''')
-    conn.commit()
 
     # Date du jour
     aujourdhui = datetime.date.today().isoformat()
@@ -326,5 +334,6 @@ def export_pdf():
 
 
 if __name__ == '__main__':
+    init_db()
     app.run(debug=True)
 
